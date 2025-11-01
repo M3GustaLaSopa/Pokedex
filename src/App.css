@@ -103,9 +103,7 @@ header {
   gap: 14px;
 }
 
-.pokemon-item {
-  margin: 0;           
-}
+.pokemon-item { margin: 0; }
 
 .pokemon-item a {
   display: block;
@@ -204,4 +202,35 @@ header {
 
 @media (max-width: 600px) {
   .search-box { height: 52px; font-size: 1rem; }
+}
+
+.loading-overlay {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  backdrop-filter: blur(2px) saturate(120%);
+  background: rgba(255,255,255,.25);
+  z-index: 20;
+}
+
+.lds-dual-ring {
+  display: inline-block;
+  width: 80px;
+  height: 80px;
+}
+.lds-dual-ring:after {
+  content: " ";
+  display: block;
+  width: 64px;
+  height: 64px;
+  margin: 8px;
+  border-radius: 50%;
+  border: 6px solid var(--azul);
+  border-color: var(--azul) transparent var(--amarillo) transparent;
+  animation: lds-dual-ring 1.2s linear infinite;
+}
+@keyframes lds-dual-ring {
+  0% { transform: rotate(0deg) }
+  100% { transform: rotate(360deg) }
 }

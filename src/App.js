@@ -3,23 +3,35 @@ import "./App.css";
 import pokemonData from "./pokemonapi.json";
 import React, { useState } from "react";
 
+import PokemonList from "./components/PokemonList";
+import PokemonData from "./components/PokemonData";
+import PokemonDetails from "./components/PokemonDetails";
+
 function App() {
   const [pokemonList] = useState(pokemonData.results);
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedPokemon, setSelectedPokemon] = useState(null);
+  const [loading, setLoading] = useState(false);
 
   const filteredPokemonList = pokemonList.filter((pokemon) =>
     pokemon.name.toLowerCase().includes(searchTerm.toLowerCase().trim())
   );
 
   const showPokemon = async (url) => {
-    const response = await fetch(url);
-    if (!response.ok) {
-      console.error(`Error fetching Pokemon: ${response.statusText}`);
-      return;
+    setLoading(true);
+    try {
+      const response = await fetch(url);
+      if (!response.ok) {
+        console.error(`Error fetching Pokemon: ${response.statusText}`);
+        return;
+      }
+      const data = await response.json();
+      setSelectedPokemon(data);
+    } catch (err) {
+      console.error("Error de red:", err);
+    } finally {
+      setLoading(false);
     }
-    const data = await response.json();
-    setSelectedPokemon(data);
   };
 
   return (
@@ -45,41 +57,24 @@ function App() {
 
         {selectedPokemon && (
           <div className="pokemon-details" role="region" aria-live="polite">
-            <h2>{selectedPokemon.name}</h2>
-            <img
-              src={selectedPokemon.sprites.front_default}
-              alt={selectedPokemon.name}
+            <PokemonData
+              name={selectedPokemon.name}
+              sprite={selectedPokemon.sprites.front_default}
+              height={selectedPokemon.height}
+              weight={selectedPokemon.weight}
             />
-            <p>Height: {selectedPokemon.height}</p>
-            <p>Weight: {selectedPokemon.weight}</p>
-
-            <div className="stats">
-              {selectedPokemon.stats.map((stat, index) => (
-                <div key={index} className="stat">
-                  <span>{stat.stat.name}</span>
-                  <span>{stat.base_stat}</span>
-                </div>
-              ))}
-            </div>
+            <PokemonDetails stats={selectedPokemon.stats} />
           </div>
         )}
 
-        <ul className="pokemon-grid">
-          {filteredPokemonList.map((pokemon) => (
-            <li key={pokemon.name} className="pokemon-item">
-              <a
-                href="#"
-                onClick={(e) => {
-                  e.preventDefault();
-                  showPokemon(pokemon.url);
-                }}
-              >
-                {pokemon.name}
-              </a>
-            </li>
-          ))}
-        </ul>
+        <PokemonList items={filteredPokemonList} onSelect={showPokemon} />
       </main>
+
+      {loading && (
+        <div className="loading-overlay">
+          <div className="lds-dual-ring" />
+        </div>
+      )}
     </div>
   );
 }
